@@ -9,7 +9,7 @@ from pathlib import Path
 NOTEBOOK = "ecallisto-solar-classes.ipynb"
 MODULES = (
     "analysis", "augment", "baselines", "benchmark", "cnn", "deduplicate", "features",
-    "images", "metrics", "records", "source", "split", "training", "transfer", "transformer",
+    "images", "metrics", "predictions", "records", "source", "split", "training", "transfer", "transformer",
 )
 
 

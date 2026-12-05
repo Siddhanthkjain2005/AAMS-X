@@ -1,7 +1,6 @@
 """Select a classifier using validation performance and audit holdout gains."""
 
 import argparse
-import csv
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -9,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from .metrics import classification_metrics
+from .predictions import read_predictions
 from .records import CLASSES
 
 
@@ -25,13 +25,11 @@ def _paired_day_interval(days, improvement, seed=42, samples=3000):
 def analyze(directory: Path) -> dict:
     per_model = defaultdict(dict)
     identities = defaultdict(dict)
-    with (directory / "predictions.csv").open(encoding="utf-8", newline="") as stream:
-        for row in csv.DictReader(stream):
-            split, name, file = row["split"], row["model"], row["file"]
-            info = (int(row["label"]), row["utc_date"], row["station"])
-            if identities[split].setdefault(file, info) != info or file in per_model[name, split]:
-                raise ValueError(f"Inconsistent prediction row for {split}, {name}, {file}")
-            per_model[name, split][file] = [float(row[label]) for label in CLASSES]
+    for row in read_predictions(directory / "predictions.csv"):
+        info = (row.label, row.day, row.station)
+        if identities[row.split].setdefault(row.filename, info) != info:
+            raise ValueError(f"Inconsistent prediction provenance for {row.filename}")
+        per_model[row.model, row.split][row.filename] = row.probabilities
 
     names = sorted(name for name, stage in per_model if stage == "validation")
     if "logistic" not in names or not identities.get("test"):
