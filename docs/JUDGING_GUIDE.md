@@ -84,3 +84,7 @@ End with an export or replay, not a hardcoded winner badge.
 After setup, no remote API is needed. If running another experiment is inconvenient, use the included recordings. The same visuals and decisions are replayed, explicitly labelled **Recorded reproducible experiment replay**.
 
 If WebGL is unavailable, use the 2D waterfall and belief views. If a public source is not installed, the catalog reports its status and the controlled simulator remains usable. Do not describe simulated or unavailable data as an ingested measured/official recording.
+
+## Optional solar-radio appendix
+
+For a question about machine learning on measured observations, open the [e-CALLISTO comparison](../research/ecallisto/README.md). Show the model table, the three class recalls, and the UTC-day holdout counts. The classifier was evaluated on curated solar spectrograms and is a separate civilian experiment. Use the [official TSRD audit](validation/tsrd/README.md) for claims about the SIH-required dataset.

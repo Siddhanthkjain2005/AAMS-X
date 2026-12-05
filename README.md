@@ -13,6 +13,7 @@
 | SIH presentation | [Download the presentation](presentation/AAMS-X-SIH2026.pptx) |
 | YouTube walkthrough | **VIDEO LINK TO BE ADDED** |
 | Verified dataset evaluation | [Official TSRD results and limitations](docs/validation/tsrd/README.md) |
+| Supplementary civilian experiment | [e-CALLISTO solar-burst classifier and holdout results](research/ecallisto/README.md) |
 
 ### A three-minute walkthrough
 
