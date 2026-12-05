@@ -37,6 +37,18 @@ python -m unittest research.ecallisto.test_solar
 
 The transfer run downloads ImageNet weights for ResNet-18. You can set `TORCH_HOME` to a directory with enough free space for the weight cache. The benchmark writes `results.json`, per-image `predictions.csv`, and optional checkpoints. The analysis writes `analysis.json`. The per-model timing fields describe fitting and validation overhead in this run. The ResNet-18 figure also includes feature extraction, so the figures are unsuitable as a direct inference latency comparison.
 
+### Audit an existing run
+
+Run these commands against a directory containing `results.json`, `analysis.json`, and `predictions.csv`. The commands read the saved outputs and require no retraining or dataset download.
+
+```sh
+python -m research.ecallisto.audit work/solar-results
+python -m research.ecallisto.diagnose work/solar-results --output work/solar-diagnostics.json
+python -m unittest research.ecallisto.test_solar research.ecallisto.test_diagnostics
+```
+
+The audit recomputes every model's validation and test metrics and checks those exports for overlapping observation dates. The [reference diagnostics](reference-diagnostics.json) cover misclassified classes, stations with at least 15 held-out images, and the relationship between score thresholds and retained coverage. The thresholds describe the archived holdout and are exploratory. Choose a threshold on validation data for a new deployment.
+
 To inspect one processed spectrogram using a checkpoint from your own run:
 
 ```sh
