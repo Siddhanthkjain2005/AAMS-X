@@ -23,6 +23,19 @@ The [publisher's dataset card](https://huggingface.co/datasets/alan-turing-insti
 
 Receiver energy is simulated over the archived pulse occupancy. AAMS-X recall measures the fraction of occupied time-frequency cells recovered, while the publisher's deinterleaving challenge measures how well individual pulses are grouped by emitter. Conditional interception delay excludes episodes that were never intercepted.
 
+## Verify the archived results
+
+Run the archive audit from the project root with Python 3.11 or later. It reads the checked-in exports and needs only the Python standard library.
+
+```sh
+python scripts/audit_tsrd_archive.py
+python -m unittest discover -s scripts -p test_audit_tsrd_archive.py
+```
+
+The audit found one recorded source hash, four bandwidth budgets, 24 world runs, and 192 policy evaluations. It checked that the per-budget JSON files match the combined report, that each configured seed and policy has a corresponding CSV row, and that saved recall agrees with the underlying counts to six decimal places. It compares the source hash recorded in the exports. Verifying the raw HDF5 itself would require hashing that separate file.
+
+## Original benchmark reproduction
+
 Reproduce from the project root:
 
 ```sh
