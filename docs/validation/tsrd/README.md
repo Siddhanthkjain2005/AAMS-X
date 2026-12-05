@@ -15,7 +15,13 @@ Executed: 24 paired worlds and 192 policy evaluations. All eight algorithms use 
 
 Values are means across six seeds. MAG-NTS beats fixed sweep here, but Thompson performs better on this recording. Do not claim universal superiority. Full statistics, Student-t confidence intervals, paired differences and all ablations are in `report.json` and `width-*.json`. Per-seed measurements are in `width-*.csv`. Every saved replay passed registry and trace checksum validation.
 
-Limitations: one synthetic validation recording, not independent radar recordings per seed. Seeds vary modeled noise and policy randomness. Receiver energy is simulated over the official pulse occupancy, not measured IQ data. Recall counts recovered occupied time-frequency cells, not individual pulse deinterleaving accuracy. Conditional interception delay excludes never-intercepted episodes. The official publisher's deinterleaving benchmark uses different metrics; these are AAMS-X scheduling evaluations.
+## Scope of the evidence
+
+All 24 world runs reuse one official synthetic validation recording. The six seeds per bandwidth vary modeled receiver noise and policy randomness. The confidence intervals and paired differences describe that variation conditional on the recording. The independent recording count is one, so these intervals do not estimate uncertainty across recordings.
+
+The [publisher's dataset card](https://huggingface.co/datasets/alan-turing-institute/turing-synthetic-radar-dataset) lists 6,000 pulse trains across stare and scan receiver modes. Each mode has 2,500 training, 250 validation, and 250 test trains. The archive on this page contains an evaluation of one stare-mode validation train and provides no evidence of full-dataset training or held-out test performance.
+
+Receiver energy is simulated over the archived pulse occupancy. AAMS-X recall measures the fraction of occupied time-frequency cells recovered, while the publisher's deinterleaving challenge measures how well individual pulses are grouped by emitter. Conditional interception delay excludes episodes that were never intercepted.
 
 Reproduce from the project root:
 
