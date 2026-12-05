@@ -1,0 +1,258 @@
+{
+  "dataset": {
+    "doi": "10.5281/zenodo.15754977",
+    "sha256": "f76963cede26dc77ce9bb7b94d29792fdf148a9b3599a40899ee31062f1c85bb",
+    "archived_images": 3561,
+    "eligible_images": 3561,
+    "label_conflicts": 0,
+    "duplicates": 0
+  },
+  "selected": "ensemble",
+  "audit": {
+    "models_verified": 7,
+    "prediction_rows": 10185,
+    "images": {
+      "validation": 639,
+      "test": 816
+    },
+    "utc_days": {
+      "validation": 72,
+      "test": 73
+    }
+  },
+  "selected_test": {
+    "accuracy": 0.8014705882352942,
+    "macro_f1": 0.791979367898331,
+    "confusion_matrix": [
+      [
+        197,
+        5,
+        28
+      ],
+      [
+        11,
+        287,
+        34
+      ],
+      [
+        63,
+        21,
+        170
+      ]
+    ],
+    "classes": {
+      "Empty": {
+        "precision": 0.7269372693726938,
+        "recall": 0.8565217391304348,
+        "f1": 0.7864271457085829,
+        "count": 230
+      },
+      "TypeII": {
+        "precision": 0.9169329073482428,
+        "recall": 0.8644578313253012,
+        "f1": 0.889922480620155,
+        "count": 332
+      },
+      "TypeIII": {
+        "precision": 0.7327586206896551,
+        "recall": 0.6692913385826772,
+        "f1": 0.6995884773662552,
+        "count": 254
+      }
+    }
+  },
+  "slices": {
+    "class_errors": {
+      "Empty": {
+        "support": 230,
+        "correct": 197,
+        "misclassified_as": {
+          "TypeII": 5,
+          "TypeIII": 28
+        }
+      },
+      "TypeII": {
+        "support": 332,
+        "correct": 287,
+        "misclassified_as": {
+          "Empty": 11,
+          "TypeIII": 34
+        }
+      },
+      "TypeIII": {
+        "support": 254,
+        "correct": 170,
+        "misclassified_as": {
+          "Empty": 63,
+          "TypeII": 21
+        }
+      }
+    },
+    "station_minimum_images": 15,
+    "station_count": 58,
+    "reported_stations": {
+      "ALASKA-COHOE": {
+        "images": 64,
+        "utc_days": 32,
+        "accuracy": 0.78125
+      },
+      "ALASKA-HAARP": {
+        "images": 55,
+        "utc_days": 23,
+        "accuracy": 0.8
+      },
+      "Arecibo-Observatory": {
+        "images": 51,
+        "utc_days": 20,
+        "accuracy": 0.9019607843137255
+      },
+      "Australia-ASSA": {
+        "images": 81,
+        "utc_days": 34,
+        "accuracy": 0.7654320987654321
+      },
+      "GLASGOW": {
+        "images": 22,
+        "utc_days": 14,
+        "accuracy": 0.9090909090909091
+      },
+      "GREENLAND": {
+        "images": 34,
+        "utc_days": 16,
+        "accuracy": 0.8823529411764706
+      },
+      "HUMAIN": {
+        "images": 21,
+        "utc_days": 18,
+        "accuracy": 0.5714285714285714
+      },
+      "INDIA-OOTY": {
+        "images": 32,
+        "utc_days": 16,
+        "accuracy": 0.71875
+      },
+      "INDIA-UDAIPUR": {
+        "images": 23,
+        "utc_days": 17,
+        "accuracy": 0.7391304347826086
+      },
+      "MRO": {
+        "images": 33,
+        "utc_days": 18,
+        "accuracy": 0.7878787878787878
+      },
+      "ROSWELL-NM": {
+        "images": 29,
+        "utc_days": 15,
+        "accuracy": 0.8275862068965517
+      },
+      "SPAIN-PERALEJOS": {
+        "images": 19,
+        "utc_days": 11,
+        "accuracy": 0.7894736842105263
+      },
+      "SWISS-Landschlacht": {
+        "images": 33,
+        "utc_days": 22,
+        "accuracy": 0.8181818181818182
+      },
+      "SWISS-MUHEN": {
+        "images": 22,
+        "utc_days": 13,
+        "accuracy": 0.8181818181818182
+      },
+      "TRIEST": {
+        "images": 24,
+        "utc_days": 10,
+        "accuracy": 0.8333333333333334
+      }
+    }
+  },
+  "confidence": {
+    "expected_calibration_error": 0.10239190384140333,
+    "multiclass_brier_score": 0.29506018303873627,
+    "log_loss": 0.5155146760598822,
+    "reliability_bins": [
+      {
+        "lower_bound": 0.3,
+        "images": 11,
+        "accuracy": 0.36363636363636365,
+        "mean_score": 0.379445901564237
+      },
+      {
+        "lower_bound": 0.4,
+        "images": 104,
+        "accuracy": 0.5,
+        "mean_score": 0.4628178485221423
+      },
+      {
+        "lower_bound": 0.5,
+        "images": 154,
+        "accuracy": 0.6818181818181818,
+        "mean_score": 0.5465031731527448
+      },
+      {
+        "lower_bound": 0.6,
+        "images": 158,
+        "accuracy": 0.7848101265822784,
+        "mean_score": 0.6545703596800652
+      },
+      {
+        "lower_bound": 0.7,
+        "images": 121,
+        "accuracy": 0.8677685950413223,
+        "mean_score": 0.750384840232186
+      },
+      {
+        "lower_bound": 0.8,
+        "images": 140,
+        "accuracy": 0.9714285714285714,
+        "mean_score": 0.8504179947134649
+      },
+      {
+        "lower_bound": 0.9,
+        "images": 128,
+        "accuracy": 1.0,
+        "mean_score": 0.9457059743231726
+      }
+    ],
+    "confidence_coverage": [
+      {
+        "minimum_top_score": 0.0,
+        "images": 816,
+        "fraction": 1.0,
+        "accuracy": 0.8014705882352942
+      },
+      {
+        "minimum_top_score": 0.5,
+        "images": 701,
+        "fraction": 0.8590686274509803,
+        "accuracy": 0.8530670470756063
+      },
+      {
+        "minimum_top_score": 0.6,
+        "images": 547,
+        "fraction": 0.6703431372549019,
+        "accuracy": 0.9012797074954296
+      },
+      {
+        "minimum_top_score": 0.7,
+        "images": 389,
+        "fraction": 0.47671568627450983,
+        "accuracy": 0.9485861182519281
+      },
+      {
+        "minimum_top_score": 0.8,
+        "images": 268,
+        "fraction": 0.3284313725490196,
+        "accuracy": 0.9850746268656716
+      },
+      {
+        "minimum_top_score": 0.9,
+        "images": 128,
+        "fraction": 0.1568627450980392,
+        "accuracy": 1.0
+      }
+    ]
+  }
+}
