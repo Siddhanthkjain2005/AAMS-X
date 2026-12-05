@@ -88,3 +88,5 @@ If WebGL is unavailable, use the 2D waterfall and belief views. If a public sour
 ## Optional solar-radio appendix
 
 For a question about machine learning on measured observations, open the [e-CALLISTO comparison](../research/ecallisto/README.md). Show the model table, the three class recalls, and the UTC-day holdout counts. The classifier was evaluated on curated solar spectrograms and is a separate civilian experiment. Use the [official TSRD audit](validation/tsrd/README.md) for claims about the SIH-required dataset.
+
+If asked where the solar model fails, show the [holdout diagnostics](../research/ecallisto/reference-diagnostics.json). The ensemble correctly classified 170 of 254 Type III images. It labeled 63 Type III images Empty and 21 Type II. Its accuracy was 94.9% among the 389 of 816 images whose top score reached 0.70. Report the 47.7% coverage alongside that selective accuracy and use 80.1% for the complete holdout.
