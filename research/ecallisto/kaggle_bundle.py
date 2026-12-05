@@ -18,8 +18,11 @@ def write_bundle(output: Path, owner: str, slug: str, epochs: int) -> None:
     sources = {name: (here / f"{name}.py").read_text(encoding="utf-8") for name in MODULES}
     bootstrap = f"""from pathlib import Path
 import os, subprocess, sys
-os.chdir('/kaggle/working')
-os.environ['TORCH_HOME'] = '/kaggle/working/torch-cache'
+workspace = Path('/tmp/aams-x-ecallisto')
+workspace.mkdir(parents=True, exist_ok=True)
+os.chdir(workspace)
+os.environ['TORCH_HOME'] = str(workspace / 'torch-cache')
+results = '/kaggle/working/ecallisto-results'
 package = Path('research/ecallisto')
 package.mkdir(parents=True, exist_ok=True)
 for name, code in {sources!r}.items():
@@ -29,9 +32,9 @@ for name, code in {sources!r}.items():
     subprocess.run([sys.executable, '-m', 'research.ecallisto.' + module, *arguments], check=True)
 
 run('source', 'solar-v1.1.zip')
-run('benchmark', '--archive', 'solar-v1.1.zip', '--output', 'ecallisto-results',
+run('benchmark', '--archive', 'solar-v1.1.zip', '--output', results,
     '--device', 'cuda', '--epochs', '{epochs}', '--checkpoints')
-run('analysis', 'ecallisto-results')
+run('analysis', results)
 """
     notebook = {
         "cells": [

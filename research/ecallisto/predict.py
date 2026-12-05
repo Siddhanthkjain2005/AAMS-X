@@ -15,7 +15,23 @@ from .training import ARCHITECTURES, neural_probabilities
 from .transfer import resnet_features
 
 
+SINGLE_MODELS = ("majority", "logistic", "trees", "cnn-clean", "cnn", "transformer", "resnet18")
+
+
 def predict(name: str, checkpoint: Path, image: Path) -> dict:
+    if name == "ensemble":
+        analysis = json.loads(checkpoint.read_text(encoding="utf-8"))
+        members = analysis["ensemble_members"]
+        if not members or not set(members) <= set(SINGLE_MODELS):
+            raise ValueError("The analysis does not define a valid ensemble")
+        rows = []
+        for member in members:
+            suffix = ".pt" if member in {"cnn", "cnn-clean", "transformer"} else ".joblib"
+            result = predict(member, checkpoint.with_name(f"{member}{suffix}"), image)
+            rows.append([result["scores"][label] for label in CLASSES])
+        row = np.mean(rows, axis=0)
+        return {"class": CLASSES[int(row.argmax())], "scores": dict(zip(CLASSES, map(float, row)))}
+
     device = torch.device("cpu")
     pixels = load_image(image)[None]
     if name in {"cnn", "cnn-clean", "transformer"}:
@@ -40,8 +56,8 @@ def predict(name: str, checkpoint: Path, image: Path) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("model", choices=("majority", "logistic", "trees", "cnn-clean", "cnn", "transformer", "resnet18"))
-    parser.add_argument("checkpoint", type=Path, help="A checkpoint from your own benchmark run")
+    parser.add_argument("model", choices=(*SINGLE_MODELS, "ensemble"))
+    parser.add_argument("checkpoint", type=Path, help="A benchmark checkpoint, or analysis.json for an ensemble")
     parser.add_argument("image", type=Path, help="A processed, cropped e-CALLISTO PNG")
     args = parser.parse_args()
     print(json.dumps(predict(args.model, args.checkpoint, args.image), indent=2))
