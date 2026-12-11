@@ -15,26 +15,30 @@ from .training import ARCHITECTURES, neural_probabilities
 from .transfer import resnet_features
 
 
-SINGLE_MODELS = ("majority", "logistic", "trees", "cnn-clean", "cnn", "transformer", "resnet18")
+SINGLE_MODELS = ("majority", "logistic", "trees", "cnn-clean", "resnet18", *ARCHITECTURES)
 
 
 def predict(name: str, checkpoint: Path, image: Path) -> dict:
     if name == "ensemble":
         analysis = json.loads(checkpoint.read_text(encoding="utf-8"))
         members = analysis["ensemble_members"]
-        if not members or not set(members) <= set(SINGLE_MODELS):
+        if not members or len(set(members)) != len(members) or not set(members) <= set(SINGLE_MODELS):
             raise ValueError("The analysis does not define a valid ensemble")
+        weights = np.array(analysis.get("ensemble_weights", np.ones(len(members))), dtype=float)
+        if (weights.shape != (len(members),) or not np.isfinite(weights).all()
+                or (weights < 0).any() or not np.isfinite(weights.sum()) or weights.sum() <= 0):
+            raise ValueError("The analysis does not define valid ensemble weights")
         rows = []
         for member in members:
-            suffix = ".pt" if member in {"cnn", "cnn-clean", "transformer"} else ".joblib"
+            suffix = ".pt" if member == "cnn-clean" or member in ARCHITECTURES else ".joblib"
             result = predict(member, checkpoint.with_name(f"{member}{suffix}"), image)
             rows.append([result["scores"][label] for label in CLASSES])
-        row = np.mean(rows, axis=0)
+        row = np.average(rows, axis=0, weights=weights)
         return {"class": CLASSES[int(row.argmax())], "scores": dict(zip(CLASSES, map(float, row)))}
 
     device = torch.device("cpu")
     pixels = load_image(image)[None]
-    if name in {"cnn", "cnn-clean", "transformer"}:
+    if name == "cnn-clean" or name in ARCHITECTURES:
         architecture = "cnn" if name == "cnn-clean" else name
         state = torch.load(checkpoint, map_location=device, weights_only=True)
         if state["name"] != architecture:

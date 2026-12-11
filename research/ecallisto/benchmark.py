@@ -22,11 +22,12 @@ from .metrics import classification_metrics
 from .records import CLASSES, read_records
 from .source import SOURCE_DOI, SOURCE_SHA256, verify_archive
 from .split import split_days
-from .training import fit_neural, neural_probabilities
+from .training import ARCHITECTURES, fit_neural, neural_probabilities
 from .transfer import resnet_features
 
 
-MODEL_NAMES = ("majority", "logistic", "trees", "cnn-clean", "cnn", "transformer", "resnet18")
+BASELINE_MODELS = ("majority", "logistic", "trees", "cnn-clean", "cnn", "transformer", "resnet18")
+MODEL_NAMES = ("majority", "logistic", "trees", "cnn-clean", "resnet18", *ARCHITECTURES)
 SPLIT_SEED = 42
 
 
@@ -50,6 +51,7 @@ def run(args):
         "partition_seed": SPLIT_SEED,
         "seed": args.seed,
         "device": str(device),
+        "accelerator": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
         "threads": args.threads,
         "versions": {"python": platform.python_version(), "torch": torch.__version__,
                      "sklearn": sklearn.__version__, "numpy": np.__version__},
@@ -69,11 +71,11 @@ def run(args):
     features = solar_features(pixels) if set(args.models) & {"logistic", "trees"} else None
     for name in args.models:
         start = perf_counter()
-        if name in {"cnn", "cnn-clean", "transformer"}:
+        if name == "cnn-clean" or name in ARCHITECTURES:
             architecture = "cnn" if name == "cnn-clean" else name
             model, details = fit_neural(
                 architecture, pixels[train], labels[train], (pixels[validation], labels[validation]),
-                args.epochs, args.seed, device, augment=name != "cnn-clean",
+                args.epochs, args.seed, device, augment=name in {"cnn", "transformer", "efficientnet-b0-finetuned"},
             )
             fit_seconds = perf_counter() - start
             results = {stage: neural_probabilities(model, pixels[split[stage]], device) for stage in evaluation}
@@ -119,7 +121,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--models", choices=MODEL_NAMES, nargs="+", default=MODEL_NAMES)
+    parser.add_argument("--models", choices=MODEL_NAMES, nargs="+", default=BASELINE_MODELS)
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--epochs", type=int, default=12)

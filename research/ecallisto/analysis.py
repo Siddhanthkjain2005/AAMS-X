@@ -12,7 +12,7 @@ from .predictions import read_predictions
 from .records import CLASSES
 
 
-def _paired_day_interval(days, improvement, seed=42, samples=3000):
+def paired_day_interval(days, improvement, seed=42, samples=3000):
     _, groups = np.unique(days, return_inverse=True)
     totals = np.bincount(groups, weights=improvement)
     counts = np.bincount(groups)
@@ -77,7 +77,7 @@ def analyze(directory: Path) -> dict:
         "selected_validation": scores[selected],
         "selected_test": classification_metrics(truth, best),
         "accuracy_gain_over_logistic": float(np.mean(gain)),
-        "gain_95_percent_day_bootstrap": _paired_day_interval(days["test"], gain),
+        "gain_95_percent_day_bootstrap": paired_day_interval(days["test"], gain),
     }
 
 
