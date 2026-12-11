@@ -6,6 +6,18 @@ The benchmark takes the PyTorch image copy from that archive and checks both ori
 
 The CNN and Transformer checkpoints are chosen by validation macro F1. The final comparison uses that same metric to select a model or a probability ensemble on validation. The held-out accuracy interval resamples UTC days and measures the paired accuracy difference against logistic regression. Raw score vectors are model outputs without probability calibration.
 
+## GPU fine-tuning results
+
+A free Kaggle Tesla T4 run fine-tuned ResNet-18 and EfficientNet-B0 for 16 epochs each. Validation macro F1 selected **fine-tuned ResNet-18** at epoch 9. On the same 816-image holdout, it correctly classified 704 images, up from 654 for the original ensemble.
+
+| Model | Validation macro F1 | Test accuracy | Test macro F1 | Type III recall |
+|---|---:|---:|---:|---:|
+| Original CPU ensemble | 0.794 | 80.1% | 0.792 | 66.9% |
+| Fine-tuned ResNet-18 | 0.857 | 86.3% | 0.858 | 79.9% |
+| Fine-tuned EfficientNet-B0 with augmentation | 0.614 | 56.0% | 0.560 | 54.7% |
+
+The paired 95% day-bootstrap interval for the 6.1 percentage-point accuracy gain was +3.5 to +9.2 points. The [GPU results](reference-gpu-finetune.json) include all candidates, including blends, along with software versions, training curves, and the validation-selected checkpoint.
+
 ## Reference CPU run
 
 The experiment used all 3,561 eligible images across 2,106 training, 639 validation, and 816 held-out images. The test set spans 73 UTC days. Both CNN configurations and the Transformer trained for 18 epochs with seed 42. ResNet-18 used frozen features.
@@ -69,6 +81,25 @@ kaggle kernels output YOUR_KAGGLE_USERNAME/ecallisto-solar-burst-classification 
 ```
 
 The notebook environment needs NumPy, Pillow, scikit-learn, PyTorch, and torchvision. A first run fetches the checked archive and a ResNet checkpoint from public sources. The [Kaggle CLI kernel documentation](https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels.md) lists current accelerator permissions and output commands.
+
+### Fine-tune on a GPU
+
+The original transfer baseline trained a logistic classifier over frozen ResNet-18 features. The fine-tuning run trains the ImageNet-initialized backbone and a new three-class head together, using a lower learning rate for the backbone. EfficientNet-B0 also uses the existing mild training-only augmentation. Both use mixed precision on CUDA.
+
+```sh
+python -m research.ecallisto.kaggle_bundle --owner YOUR_KAGGLE_USERNAME --slug e-callisto-solar-finetuning --epochs 16 --models resnet18-finetuned efficientnet-b0-finetuned --output work/solar-finetune
+kaggle kernels push -p work/solar-finetune --accelerator NvidiaTeslaT4
+kaggle kernels output YOUR_KAGGLE_USERNAME/e-callisto-solar-finetuning -p work/solar-finetune-output
+python -m research.ecallisto.compare_transfer work/solar-results work/solar-finetune-output/ecallisto-results --output work/solar-finetune-comparison.json
+```
+
+The comparison checks that both runs score identical filenames, labels, stations, and UTC dates. It uses validation macro F1 to select among a fixed set of single models and blends, then reports accuracy on the original test set. The paired interval resamples UTC days. This follow-up reuses the published holdout, so a fresh event or station holdout would be needed to confirm generalization.
+
+The selected checkpoint runs on CPU without downloading the pretrained weights again.
+
+```sh
+python -m research.ecallisto.predict resnet18-finetuned work/solar-finetune-output/ecallisto-results/resnet18-finetuned.pt sample.png
+```
 
 ## Interpretation
 
