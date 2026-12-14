@@ -25,7 +25,7 @@ def counts(directory: Path):
     sources, groups, strata = {}, set(), {}
     for name, sha in ARCHIVES.items():
         blob = (directory / name).read_bytes()
-        if not (hashlib.sha256(blob).hexdigest() == sha):
+        if hashlib.sha256(blob).hexdigest() != sha:
             raise ValueError("Checkpoint SHA-256 mismatch")
         with zipfile.ZipFile(io.BytesIO(blob)) as archive:
             for record in archive.namelist():
@@ -34,22 +34,22 @@ def counts(directory: Path):
                 receipt = json.loads(archive.read(record))
                 meta = receipt["data"]
                 index = meta["index"]
-                if not (meta["split"] == "train" and index not in sources):
+                if meta["split"] != "train" or index in sources:
                     raise ValueError("Unexpected split or duplicate training index")
-                if not (meta["group"] not in groups):
+                if meta["group"] in groups:
                     raise ValueError("Duplicate group")
                 groups.add(meta["group"])
                 strata[index] = np.searchsorted(PAIR_SIZE_BREAKS, meta["size"], side="left")
                 saved = archive.read(f"train-{index}.npz")
-                if not (hashlib.sha256(saved).hexdigest() == receipt["sha256"]):
+                if hashlib.sha256(saved).hexdigest() != receipt["sha256"]:
                     raise ValueError("Saved prediction hash mismatch")
                 with np.load(io.BytesIO(saved), allow_pickle=False) as data:
                     # The first slice is the original reference in the archived protocol.
                     labels = data["labels"][0]
                     scores = data["scores"][0]
-                    if not (labels.shape == scores.shape == (6, 960)):
+                    if labels.shape != (6, 960) or scores.shape != labels.shape:
                         raise ValueError("Unexpected array shape")
-                    if not (labels.dtype == bool and np.isfinite(scores).all()):
+                    if labels.dtype != bool or not np.isfinite(scores).all():
                         raise ValueError("Invalid labels or scores")
                     correct = (scores >= 0.5) == labels
                     totals = np.stack([(~labels).sum(axis=1), labels.sum(axis=1)], axis=1)
@@ -58,7 +58,7 @@ def counts(directory: Path):
                         axis=1,
                     )
                     sources[index] = (hits, totals)
-    if not (len(sources) == 66):
+    if len(sources) != 66:
         raise ValueError("Expected 66 sources")
     return (
         np.stack([sources[key] for key in sorted(sources)], axis=1),
@@ -68,10 +68,10 @@ def counts(directory: Path):
 
 def audit(directory: Path = ROOT):
     (hits, totals), strata = counts(directory)
-    if not (totals.sum() == 380160 and hits.sum() == 334067):
+    if totals.sum() != 380160 or hits.sum() != 334067:
         raise ValueError("Totals differ from the archived counts")
     n = totals.sum(axis=1)
-    if not ((n > 0).all()):
+    if (n <= 0).any():
         raise ValueError("Missing class within a source")
     rate = hits.sum(axis=1) / n
     repeats = hits.sum(axis=2) / totals.sum(axis=2)
