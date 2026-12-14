@@ -23,6 +23,15 @@ The [publisher's dataset card](https://huggingface.co/datasets/alan-turing-insti
 
 Receiver energy is simulated over the archived pulse occupancy. AAMS-X recall measures the fraction of occupied time-frequency cells recovered, while the publisher's deinterleaving challenge measures how well individual pulses are grouped by emitter. Conditional interception delay excludes episodes that were never intercepted.
 
+## Separate v1.4.1 accuracy studies
+
+Two later audits examined saved prediction accuracy. Their samples and metrics differ from the single-recording recall benchmark above.
+
+- [14 December 2026 · 66 completed training recordings](partial-study.md) examines file-size imbalance and the uncertainty of an interrupted study.
+- [15 December 2026 · 250 validation recordings](validation-study.md) reports the existing baseline and its recording-level intervals.
+
+Neither study establishes a training gain or a held-out test score.
+
 ## Verify the archived results
 
 Run the archive audit from the project root with Python 3.11 or later. It reads the checked-in exports and needs only the Python standard library.
