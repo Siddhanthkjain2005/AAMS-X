@@ -1,0 +1,32 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: tsrd-rl
+experiment_name: aams-x-tsrd
+description: Train DQN or PPO on selected-window observations and score independent TSRD test recordings.
+code: ../..
+command: >-
+  python -m pip install --no-cache-dir -e '.[tsrd]' &&
+  python -m research.tsrd.rl
+  --grids ${{inputs.grids}}
+  --out ${{outputs.run}}
+  --algorithm ${{inputs.algorithm}}
+  --width ${{inputs.width}}
+  --rounds 5
+  --timesteps-per-round 100000
+inputs:
+  grids:
+    type: uri_folder
+    path: azureml://jobs/REPLACE-PREPARE-JOB/outputs/grids/paths/
+    mode: ro_mount
+  algorithm: dqn
+  width: 4
+outputs:
+  run:
+    type: uri_folder
+    mode: rw_mount
+environment: azureml:AzureML-acpt-pytorch-2.8-cuda12.6@latest
+compute: azureml:REPLACE-GPU-CLUSTER
+resources:
+  instance_count: 1
+limits:
+  timeout: 86400

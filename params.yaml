@@ -1,0 +1,6 @@
+tsrd:
+  # Publisher revision observed on 2026-12-14; update deliberately with a new run.
+  revision: 112dd8866f5dff5b015438c26227f7fe152e54d1
+  slots: 240
+  bands: 64
+  seeds: 3

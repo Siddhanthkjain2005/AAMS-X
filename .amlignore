@@ -1,0 +1,13 @@
+.git/
+.venv/
+.uv-cache/
+frontend/
+data/demo/
+data/raw/
+data/processed/
+data/experiments/
+data/tsrd/
+reports/
+docs/screenshots/
+output/
+presentation/

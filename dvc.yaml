@@ -1,0 +1,31 @@
+stages:
+  tsrd_prepare:
+    cmd: >-
+      python -m research.tsrd.fetch_prepare
+      --out data/tsrd/grids
+      --staging data/tsrd/staging
+      --revision ${tsrd.revision}
+      --slots ${tsrd.slots}
+      --bands ${tsrd.bands}
+    deps:
+      - research/tsrd/prepare.py
+      - research/tsrd/fetch_prepare.py
+    params:
+      - tsrd.revision
+      - tsrd.slots
+      - tsrd.bands
+    outs:
+      - data/tsrd/grids
+  tsrd_prior_eval:
+    cmd: >-
+      python -m research.tsrd.train_eval
+      --grids data/tsrd/grids
+      --out reports/tsrd/prior.json
+      --seeds ${tsrd.seeds}
+    deps:
+      - research/tsrd/train_eval.py
+      - data/tsrd/grids
+    params:
+      - tsrd.seeds
+    outs:
+      - reports/tsrd/prior.json

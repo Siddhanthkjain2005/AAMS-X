@@ -1,0 +1,10 @@
+# Add patterns of files dvc should ignore, which could improve
+# the performance. Learn more at
+# https://dvc.org/doc/user-guide/dvcignore
+
+# Local test, build and cache trees are never pipeline inputs.
+/.pytest_cache/
+/work/
+/**/__pycache__/
+/frontend/node_modules/
+/web/node_modules/

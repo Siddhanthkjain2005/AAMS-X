@@ -42,6 +42,8 @@ AAMS-X provides a working local simulator, receiver digital twin, online MAG-NTS
 
 ## Run locally
 
+For full-dataset TSRD training, DQN/PPO comparisons, the 90% feasibility checks and Google Cloud/DVC setup, see [TSRD cloud experiments](docs/TSRD_CLOUD.md). The archived demo numbers below remain results from one historical validation recording.
+
 Dependencies and the production frontend have been installed and built in this workspace:
 
 ```bash

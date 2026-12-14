@@ -1,0 +1,28 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: tsrd-prior-eval
+experiment_name: aams-x-tsrd
+description: Select Thompson prior strength on validation recordings and score independent test recordings.
+code: ../..
+command: >-
+  python -m pip install --no-cache-dir -e . &&
+  python -m research.tsrd.train_eval
+  --grids ${{inputs.grids}}
+  --out ${{outputs.report}}/prior.json
+  --seeds 3
+inputs:
+  grids:
+    type: uri_folder
+    path: azureml://jobs/REPLACE-PREPARE-JOB/outputs/grids/paths/
+    mode: ro_mount
+outputs:
+  report:
+    type: uri_folder
+    mode: rw_mount
+environment:
+  image: python:3.12-slim
+compute: azureml:REPLACE-CPU-CLUSTER
+resources:
+  instance_count: 1
+limits:
+  timeout: 86400

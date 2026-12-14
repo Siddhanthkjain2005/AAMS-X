@@ -38,6 +38,11 @@ data/experiments/*
 !data/experiments/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+data/tsrd/staging/
+data/tsrd/grids/
+data/tsrd/raw/
+reports/tsrd/
+work/
 
 # Temporary and operating-system files
 .tmp/
